@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Fun English Learning - Kids</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #f0f4f8;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+        .card-shadow {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        }
+        /* Animasi Getar untuk Jawaban Salah */
+        .shake {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+        /* Animasi Membal untuk Emoji */
+        .bounce {
+            animation: bounce 0.6s ease infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        /* Animasi Point Melayang */
+        .points-popup {
+            animation: pointsUp 1s ease-out forwards;
+            pointer-events: none;
+            position: absolute;
+            z-index: 100;
+        }
+        @keyframes pointsUp {
+            0% { opacity: 0; transform: translateY(0) scale(0.5); }
+            20% { opacity: 1; transform: translateY(-20px) scale(1.2); }
+            100% { opacity: 0; transform: translateY(-50px) scale(1); }
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="h-[100dvh] w-full flex items-center justify-center p-2 sm:p-4">
+
+    <!-- Container Utama -->
+    <div id="app-container" class="max-w-md w-full h-full max-h-[850px] bg-white rounded-[2rem] sm:rounded-[2.5rem] p-4 sm:p-6 card-shadow border-4 sm:border-8 border-white text-center relative overflow-hidden flex flex-col">
+        
+        <!-- Layar Pemilihan Mode -->
+        <div id="mode-screen" class="relative z-10 flex flex-col h-full justify-center">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">Pilih Mode ✨</h1>
+            <p class="text-gray-500 mb-8">Mau belajar atau kuis hari ini?</p>
+            
+            <div class="space-y-4">
+                <button onclick="showCategories('learn')" class="w-full bg-blue-500 hover:bg-blue-600 text-white p-6 rounded-3xl transition-all shadow-lg flex items-center justify-between group">
+                    <div class="text-left">
+                        <div class="text-2xl font-bold">Belajar</div>
+                        <div class="text-blue-100 text-sm">Lihat & dengar kata baru</div>
+                    </div>
+                    <div class="text-4xl group-hover:scale-125 transition-transform">📚</div>
+                </button>
+                
+                <button onclick="showCategories('review')" class="w-full bg-orange-500 hover:bg-orange-600 text-white p-6 rounded-3xl transition-all shadow-lg flex items-center justify-between group">
+                    <div class="text-left">
+                        <div class="text-2xl font-bold">Review</div>
+                        <div class="text-orange-100 text-sm">Uji kemampuanmu!</div>
+                    </div>
+                    <div class="text-4xl group-hover:scale-125 transition-transform">🎯</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Layar Pemilihan Kategori -->
+        <div id="home-screen" class="hidden relative z-10 flex flex-col h-full">
+            <div class="flex items-center mb-4 pt-2">
+                <button onclick="goBackToMode()" class="text-gray-400 hover:text-gray-600 font-bold flex items-center gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" /></svg> Kembali
+                </button>
+            </div>
+            <h1 id="selection-title" class="text-2xl font-bold text-gray-800 text-center">Pilih Kategori ✨</h1>
+            <div id="category-grid" class="grid grid-cols-2 gap-3 flex-grow content-center overflow-y-auto no-scrollbar py-4"></div>
+        </div>
+
+        <!-- Mode BELAJAR (Learn) -->
+        <div id="learn-screen" class="hidden relative z-10 h-full flex flex-col">
+            <div class="flex justify-between items-center mb-4 pt-2">
+                <button onclick="showCategories('learn')" class="text-gray-400 hover:text-gray-600 font-bold flex items-center gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" /></svg> Kembali
+                </button>
+                <div id="learn-category-label" class="text-blue-500 font-bold uppercase tracking-wider text-xs">ANIMALS</div>
+            </div>
+
+            <div class="flex-grow flex flex-col items-center justify-center p-4">
+                <div id="learn-item-emoji" onclick="repeatSound()" class="text-[10rem] mb-4 cursor-pointer hover:scale-110 transition-transform bounce">🦁</div>
+                <h2 id="learn-item-word" class="text-4xl font-black text-gray-800 mb-2 uppercase">LION</h2>
+                <button onclick="repeatSound()" class="bg-blue-100 text-blue-600 px-6 py-3 rounded-full font-bold flex items-center gap-2 active:scale-95 transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.5A1.5 1.5 0 003 9v6a1.5 1.5 0 001.5 1.5h2.44l4.5 4.5c.944.945 2.56.276 2.56-1.06V4.06zM18.75 9v.008a.75.75 0 11-1.5 0V9a4.5 4.5 0 00-4.5-4.5.75.75 0 010-1.5 6 6 0 016 6z" /><path d="M21.75 9v.008a.75.75 0 11-1.5 0V9a7.5 7.5 0 00-7.5-7.5.75.75 0 010-1.5 9 9 0 019 9z" /></svg>
+                    Dengarkan
+                </button>
+            </div>
+
+            <div class="flex gap-4 mb-6">
+                <button onclick="prevLearn()" class="flex-1 bg-gray-100 text-gray-500 font-bold py-4 rounded-2xl hover:bg-gray-200">Sebelumnya</button>
+                <button onclick="nextLearn()" class="flex-1 bg-blue-500 text-white font-bold py-4 rounded-2xl shadow-lg shadow-blue-100 hover:bg-blue-600">Berikutnya</button>
+            </div>
+        </div>
+
+        <!-- Mode REVIEW (Kuis) -->
+        <div id="quiz-screen" class="hidden relative z-10 h-full flex flex-col">
+            <!-- Wadah Point Melayang -->
+            <div id="points-container" class="absolute inset-0 z-50 pointer-events-none flex items-center justify-center"></div>
+
+            <div class="flex justify-between items-center mb-4 pt-2">
+                <button onclick="showCategories('review')" class="text-gray-400 hover:text-gray-600 font-bold flex items-center gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" /></svg> Kembali
+                </button>
+                <div class="bg-blue-50 px-4 py-1 rounded-full flex items-center gap-2">
+                    <span class="text-yellow-500 text-lg">⭐</span>
+                    <span id="score" class="text-blue-600 font-black text-xl">0</span>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="bg-gray-100 h-2 w-full rounded-full overflow-hidden mb-6">
+                <div id="progress" class="bg-yellow-400 h-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+
+            <div id="question-box" class="flex-grow flex flex-col items-center justify-center py-2">
+                <h2 id="category-title" class="text-blue-400 font-bold uppercase tracking-widest text-xs mb-1">KATEGORI</h2>
+                <div id="item-display" class="text-[8rem] leading-none mb-4 flex justify-center items-center h-40">❓</div>
+            </div>
+
+            <div id="options-grid" class="grid grid-cols-2 gap-3 mb-4"></div>
+            <div id="message" class="h-8 font-bold text-lg mb-2"></div>
+        </div>
+
+        <!-- Layar Hasil Akhir -->
+        <div id="result-screen" class="hidden relative z-10 h-full flex flex-col items-center justify-center">
+            <div class="text-9xl mb-6 animate-bounce">🏆</div>
+            <h2 class="text-3xl font-bold text-gray-800 mb-1">Keren Banget!</h2>
+            <p class="text-gray-500 mb-6">Kamu sudah menyelesaikan kuis!</p>
+            <div class="bg-blue-50 p-6 rounded-3xl mb-8 w-full border-2 border-blue-100">
+                <div class="text-blue-400 font-bold uppercase text-sm tracking-widest">Skor Akhir</div>
+                <div id="final-score-text" class="text-6xl font-black text-blue-600">0</div>
+            </div>
+            <button onclick="showCategories('review')" class="w-full bg-blue-500 text-white font-bold py-5 rounded-2xl shadow-xl shadow-blue-200 text-xl active:scale-95 transition-all">Main Lagi 🌟</button>
+        </div>
+    </div>
+
+    <script>
+        // Data Kategori
+        const categories = [
+            { id: 'fruits', name: 'Buah', emoji: '🍎', color: 'orange' },
+            { id: 'animals', name: 'Hewan', emoji: '🦁', color: 'yellow' },
+            { id: 'vegetables', name: 'Sayur', emoji: '🥦', color: 'green' },
+            { id: 'shapes', name: 'Bentuk', emoji: '⭐', color: 'pink' },
+            { id: 'colors', name: 'Warna', emoji: '🎨', color: 'purple' },
+            { id: 'numbers', name: 'Angka', emoji: '🔢', color: 'blue' }
+        ];
+
+        // Database Kosakata
+        const data = {
+            fruits: [
+                { word: "Grape", item: "🍇", options: ["Apple", "Grape", "Banana", "Mango"] },
+                { word: "Banana", item: "🍌", options: ["Orange", "Pear", "Banana", "Apple"] },
+                { word: "Apple", item: "🍎", options: ["Strawberry", "Apple", "Grape", "Cherry"] },
+                { word: "Orange", item: "🍊", options: ["Orange", "Lemon", "Mango", "Papaya"] },
+                { word: "Watermelon", item: "🍉", options: ["Melon", "Watermelon", "Grape", "Peach"] }
+            ],
+            animals: [
+                { word: "Lion", item: "🦁", options: ["Cat", "Lion", "Tiger", "Bear"] },
+                { word: "Elephant", item: "🐘", options: ["Elephant", "Rhino", "Hippo", "Cow"] },
+                { word: "Rabbit", item: "🐰", options: ["Mouse", "Dog", "Rabbit", "Fox"] },
+                { word: "Monkey", item: "🐒", options: ["Monkey", "Gorilla", "Panda", "Koala"] },
+                { word: "Chicken", item: "🐔", options: ["Duck", "Bird", "Chicken", "Owl"] }
+            ],
+            vegetables: [
+                { word: "Broccoli", item: "🥦", options: ["Carrot", "Broccoli", "Corn", "Potato"] },
+                { word: "Carrot", item: "🥕", options: ["Onion", "Carrot", "Tomato", "Chili"] },
+                { word: "Corn", item: "🌽", options: ["Corn", "Peas", "Radish", "Eggplant"] },
+                { word: "Eggplant", item: "🍆", options: ["Potato", "Eggplant", "Pepper", "Berry"] },
+                { word: "Mushroom", item: "🍄", options: ["Tree", "Flower", "Mushroom", "Leaf"] }
+            ],
+            shapes: [
+                { word: "Circle", item: "⭕", options: ["Square", "Circle", "Triangle", "Star"] },
+                { word: "Square", item: "⬛", options: ["Rectangle", "Diamond", "Square", "Oval"] },
+                { word: "Triangle", item: "🔺", options: ["Triangle", "Hexagon", "Star", "Circle"] },
+                { word: "Star", item: "⭐", options: ["Moon", "Sun", "Star", "Heart"] },
+                { word: "Heart", item: "❤️", options: ["Diamond", "Heart", "Circle", "Cross"] }
+            ],
+            colors: [
+                { word: "Red", item: "🔴", options: ["Blue", "Red", "Green", "Yellow"] },
+                { word: "Blue", item: "🔵", options: ["Purple", "Black", "Blue", "White"] },
+                { word: "Green", item: "🟢", options: ["Brown", "Green", "Pink", "Red"] },
+                { word: "Yellow", item: "🟡", options: ["Yellow", "Orange", "Gray", "Blue"] },
+                { word: "Purple", item: "🟣", options: ["Red", "Purple", "Cyan", "Gold"] }
+            ],
+            numbers: [
+                { word: "One", item: "1️⃣", options: ["One", "Two", "Three", "Four"] },
+                { word: "Five", item: "5️⃣", options: ["Six", "Five", "Seven", "Eight"] },
+                { word: "Eight", item: "8️⃣", options: ["Nine", "Ten", "Seven", "Eight"] },
+                { word: "Three", item: "3️⃣", options: ["Two", "Three", "Five", "One"] },
+                { word: "Ten", item: "🔟", options: ["Zero", "One", "Ten", "Hundred"] }
+            ]
+        };
+
+        let activeMode = 'learn';
+        let currentItems = [];
+        let currentIndex = 0;
+        let score = 0;
+        let canAnswer = true;
+
+        // --- Logika Audio ---
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.85;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Suara "Pop" untuk Jawaban Benar
+        function playPop() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(800, ctx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.5, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.15);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.15);
+            } catch(e) {}
+        }
+
+        // Suara "Buzzer" untuk Jawaban Salah
+        function playBuzzer() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, ctx.currentTime);
+                osc.frequency.linearRampToValueAtTime(100, ctx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.25);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.25);
+            } catch(e) {}
+        }
+
+        function repeatSound() {
+            if (currentItems[currentIndex]) {
+                speak(currentItems[currentIndex].word);
+            }
+        }
+
+        // --- Navigasi Layar ---
+        function showCategories(mode) {
+            activeMode = mode;
+            document.getElementById('mode-screen').classList.add('hidden');
+            document.getElementById('learn-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            
+            const home = document.getElementById('home-screen');
+            home.classList.remove('hidden');
+            
+            document.getElementById('selection-title').textContent = mode === 'learn' ? 'Mode Belajar 📚' : 'Mode Review 🎯';
+            
+            const grid = document.getElementById('category-grid');
+            grid.innerHTML = '';
+            
+            categories.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.onclick = () => startMode(cat.id);
+                btn.className = `bg-${cat.color}-50 p-5 rounded-3xl border-2 border-${cat.color}-100 hover:border-${cat.color}-300 transition-all flex flex-col items-center justify-center group active:scale-95`;
+                btn.innerHTML = `
+                    <div class="text-5xl mb-2 group-hover:scale-110 transition-transform">${cat.emoji}</div>
+                    <div class="font-bold text-${cat.color}-600">${cat.name}</div>
+                `;
+                grid.appendChild(btn);
+            });
+        }
+
+        function goBackToMode() {
+            document.getElementById('home-screen').classList.add('hidden');
+            document.getElementById('mode-screen').classList.remove('hidden');
+        }
+
+        function startMode(catId) {
+            currentItems = [...data[catId]];
+            currentIndex = 0;
+            document.getElementById('home-screen').classList.add('hidden');
+
+            if (activeMode === 'learn') {
+                document.getElementById('learn-screen').classList.remove('hidden');
+                document.getElementById('learn-category-label').textContent = catId.toUpperCase();
+                loadLearnItem();
+            } else {
+                score = 0;
+                document.getElementById('score').textContent = score;
+                document.getElementById('quiz-screen').classList.remove('hidden');
+                document.getElementById('category-title').textContent = catId.toUpperCase();
+                loadReviewQuestion();
+            }
+        }
+
+        // --- Logika Mode BELAJAR ---
+        function loadLearnItem() {
+            const item = currentItems[currentIndex];
+            document.getElementById('learn-item-emoji').textContent = item.item;
+            document.getElementById('learn-item-word').textContent = item.word.toUpperCase();
+            speak(item.word);
+        }
+
+        function nextLearn() {
+            if (currentIndex < currentItems.length - 1) {
+                currentIndex++;
+                loadLearnItem();
+            } else {
+                showCategories('learn');
+            }
+        }
+
+        function prevLearn() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                loadLearnItem();
+            }
+        }
+
+        // --- Logika Mode REVIEW ---
+        function loadReviewQuestion() {
+            if (currentIndex >= currentItems.length) {
+                showResult();
+                return;
+            }
+
+            canAnswer = true;
+            const currentItem = currentItems[currentIndex];
+            const display = document.getElementById('item-display');
+            display.textContent = currentItem.item;
+            display.classList.remove('bounce');
+            
+            document.getElementById('message').textContent = "";
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = "";
+
+            const shuffledOptions = [...currentItem.options].sort(() => Math.random() - 0.5);
+            shuffledOptions.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.textContent = opt;
+                btn.className = "bg-white border-2 border-gray-100 hover:border-blue-400 hover:bg-blue-50 text-gray-700 font-bold py-4 rounded-2xl transition-all shadow-sm active:scale-95";
+                btn.onclick = () => checkAnswer(opt, btn);
+                grid.appendChild(btn);
+            });
+
+            const percent = (currentIndex / currentItems.length) * 100;
+            document.getElementById('progress').style.width = percent + "%";
+        }
+
+        function spawnPointsPopup() {
+            const container = document.getElementById('points-container');
+            const popup = document.createElement('div');
+            popup.className = "points-popup text-4xl font-black text-green-500 flex items-center gap-2 drop-shadow-md";
+            popup.innerHTML = "<span>⭐</span> +20";
+            container.appendChild(popup);
+            setTimeout(() => popup.remove(), 1000);
+        }
+
+        function checkAnswer(selected, btn) {
+            if (!canAnswer) return;
+            canAnswer = false;
+
+            const correct = currentItems[currentIndex].word;
+            const msg = document.getElementById('message');
+
+            if (selected === correct) {
+                playPop();
+                speak(correct); 
+                score += 20;
+                document.getElementById('score').textContent = score;
+                spawnPointsPopup();
+                
+                btn.classList.add('bg-green-500', 'text-white', 'border-green-500', 'scale-105');
+                msg.textContent = "Hebat! 🌟";
+                msg.className = "h-8 font-bold text-lg mb-2 text-green-500";
+                document.getElementById('item-display').classList.add('bounce');
+                
+                setTimeout(() => {
+                    currentIndex++;
+                    loadReviewQuestion();
+                }, 1200);
+            } else {
+                playBuzzer();
+                btn.classList.add('bg-red-500', 'text-white', 'border-red-500');
+                document.getElementById('app-container').classList.add('shake');
+                msg.textContent = "Coba lagi! ❤️";
+                msg.className = "h-8 font-bold text-lg mb-2 text-red-500";
+                
+                setTimeout(() => {
+                    document.getElementById('app-container').classList.remove('shake');
+                    btn.className = "bg-white border-2 border-gray-100 hover:border-blue-400 hover:bg-blue-50 text-gray-700 font-bold py-4 rounded-2xl transition-all shadow-sm active:scale-95";
+                    canAnswer = true;
+                }, 600);
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('final-score-text').textContent = score;
+        }
+    </script>
+</body>
+</html>
